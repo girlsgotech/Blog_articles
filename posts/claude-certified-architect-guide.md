@@ -86,5 +86,34 @@ Untrusted data inside external web pages, documents, or MCP responses can carry 
 * **Architectural Trade-off:** Relying on a model's self-reported confidence is unsafe for high-stakes actions. Enforce least-privilege credentials per tool and place **deterministic human-in-the-loop approval gates** directly on irreversible actions.
 * **Design Review Check:** *If this agent ingests a malicious document, what is the worst irreversible action it could trigger without human approval?*
 
+### Free Anthropic Courses to Prepare for the Certification
+Anthropic’s **Claude Academy** provides free, self-paced technical courses that align directly with the exam blueprint:
+
+* **Claude Code 101:** Covers local installation, terminal workflows, and repository navigation (~1.5 hours).
+* **Claude Code in Action:** Focuses on `CLAUDE.md` rules, permission scopes, lifecycle hooks, and automated CI/CD runs (~1 hour).
+* **MCP Training:** Explains how to build local and remote tool servers and connect external services safely.
+* **Subagents & Skills:** Demonstrates context isolation, parallel execution, and reusable team plugins.
+
+---
+
+### Frequently Asked Questions (FAQ)
+
+#### What is the passing score for the Claude Certified Architect exam?
+Both the Foundations (`CCAR-F`) and Professional (`CCAR-P`) exams require a scaled passing score of **720 out of 1,000** within a **120-minute** proctored session.
+
+#### How long is the Claude Certified Architect certification valid?
+The credential remains valid for **12 months**, reflecting the rapid pace of updates across agentic frameworks, model capabilities, and protocol standards.
+
+#### What is the difference between Claude Code settings scopes?
+Claude Code resolves configuration conflicts across five hierarchical layers—from highest priority to lowest: **managed enterprise settings**, **command-line flags**, **local project settings**, **shared repository settings**, and **user settings**. Permission rules evaluate `deny` first, `ask` second, and `allow` last.
+
+---
+
+### Further Reading & Official Resources
+* [Claude Certified Architect - Professional: 10 Topics Explained](https://linkedin.com) – Visual architecture notes and domain weights from a certified practitioner.
+* [Inside Claude Code: An Architecture Deep Dive](https://github.io) – Technical walkthrough of Claude Code’s internal execution loop and tool permissions.
+* [Claude Code: The Complete Architectural Deep-Dive & Best Practices](https://medium.com) – Practical guide covering worktrees, hooks, and subagent isolation.
+
+
 ---
 
