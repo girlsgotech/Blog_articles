@@ -1,5 +1,6 @@
 import os
 import glob
+import time
 import base64
 import requests
 import frontmatter
@@ -13,11 +14,18 @@ credentials = f"{WP_USER}:{WP_PASSWORD}"
 token = base64.b64encode(credentials.encode()).decode("utf-8")
 headers = {
     "Authorization": f"Basic {token}",
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
+    "User-Agent": "GitHubActions-WordPressPublisher/1.0"
 }
 
+def safe_json(response):
+    try:
+        return response.json()
+    except Exception:
+        print(f"Non-JSON response (HTTP {response.status_code}): {response.text[:300]}")
+        return None
+
 def get_or_create_terms(endpoint, names):
-    """Fetches existing WordPress category/tag IDs by name, or creates them if missing."""
     if not names:
         return []
     if isinstance(names, str):
@@ -25,11 +33,11 @@ def get_or_create_terms(endpoint, names):
     
     term_ids = []
     for name in names:
-        res = requests.get(
+        res = safe_json(requests.get(
             f"{WP_URL}/wp-json/wp/v2/{endpoint}",
             params={"search": name},
             headers=headers
-        ).json()
+        ))
         
         if isinstance(res, list):
             matched = [t["id"] for t in res if t.get("name", "").lower() == name.lower()]
@@ -37,11 +45,11 @@ def get_or_create_terms(endpoint, names):
                 term_ids.append(matched[0])
                 continue
         
-        created = requests.post(
+        created = safe_json(requests.post(
             f"{WP_URL}/wp-json/wp/v2/{endpoint}",
             json={"name": name},
             headers=headers
-        ).json()
+        ))
         if isinstance(created, dict) and "id" in created:
             term_ids.append(created["id"])
             
@@ -56,14 +64,17 @@ for filepath in glob.glob("posts/*.md"):
     categories = get_or_create_terms("categories", post.get("categories", []))
     tags = get_or_create_terms("tags", post.get("tags", []))
     
-    html_content = markdown.markdown(post.content, extensions=["tables", "fenced_code"])
+    html_content = markdown.markdown(post.content, extensions=["tables", "fenced_code", "sane_lists"])
     slug = os.path.splitext(os.path.basename(filepath))[0]
 
-    search_res = requests.get(
+    search_res = safe_json(requests.get(
         f"{WP_URL}/wp-json/wp/v2/posts",
         params={"slug": slug, "status": "any"},
         headers=headers
-    ).json()
+    ))
+
+    if search_res is None:
+        raise RuntimeError(f"Failed to query WordPress API for '{slug}'. Check the HTTP status above.")
 
     payload = {
         "title": title,
@@ -72,21 +83,7 @@ for filepath in glob.glob("posts/*.md"):
         "status": status,
         "slug": slug,
         "categories": categories,
-        "tags": tags,
-        "meta": {
-            # Yoast SEO
-            "_yoast_wpseo_metadesc": description,
-            "_yoast_wpseo_opengraph-description": description,
-            "_yoast_wpseo_twitter-description": description,
-            # Rank Math SEO
-            "rank_math_description": description,
-            "rank_math_facebook_description": description,
-            "rank_math_twitter_description": description,
-            # All in One SEO (AIOSEO)
-            "_aioseo_description": description,
-            "_aioseo_og_description": description,
-            "_aioseo_twitter_description": description
-        }
+        "tags": tags
     }
 
     if isinstance(search_res, list) and search_res:
@@ -96,3 +93,5 @@ for filepath in glob.glob("posts/*.md"):
     else:
         res = requests.post(f"{WP_URL}/wp-json/wp/v2/posts", json=payload, headers=headers)
         print(f"Created '{title}': {res.status_code}")
+    
+    time.sleep(1)
