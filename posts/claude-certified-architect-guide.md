@@ -110,9 +110,13 @@ Claude Code resolves configuration conflicts across five hierarchical layers—f
 ---
 
 ### Further Reading & Official Resources
-* [Claude Certified Architect - Professional: 10 Topics Explained](https://linkedin.com) – Visual architecture notes and domain weights from a certified practitioner.
-* [Inside Claude Code: An Architecture Deep Dive](https://github.io) – Technical walkthrough of Claude Code’s internal execution loop and tool permissions.
-* [Claude Code: The Complete Architectural Deep-Dive & Best Practices](https://medium.com) – Practical guide covering worktrees, hooks, and subagent isolation.
+
+Anthropic’s [Claude Academy](https://academy.claude.com/) provides free, self-paced technical courses that align directly with the exam blueprint:
+
+* **[Claude Code 101](https://academy.claude.com/):** Covers local installation, terminal workflows, and repository navigation (~1.5 hours).
+* **[Claude Code in Action](https://academy.claude.com/courses/claude-code-in-action):** Focuses on `CLAUDE.md` rules, permission scopes, lifecycle hooks, and automated CI/CD runs (~1 hour).
+* **[MCP Training (Introduction to Model Context Protocol)](https://anthropic.skilljar.com/introduction-to-model-context-protocol):** Explains how to build local and remote tool servers and connect external services safely.
+* **[Subagents & Skills](https://anthropic.skilljar.com/):** Demonstrates context isolation, parallel execution, and reusable team plugins.
 
 
 ---
